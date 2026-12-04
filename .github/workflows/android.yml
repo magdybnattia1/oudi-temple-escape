@@ -1,0 +1,38 @@
+name: Build Oudi Temple Escape Android
+on:
+  push:
+    branches: [main, rebuild-v10]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies
+        run: npm install
+      - name: Check and build web game
+        run: |
+          npm run check
+          npm run build
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oudi-Temple-Escape-v10-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
