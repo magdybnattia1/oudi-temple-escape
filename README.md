@@ -1,2 +1,19 @@
-# oudi-temple-escape
-Temple escape runner game for Android - Pharaonic corridor runner by Oudi
+# Oudi Temple Escape v10.0
+
+إعادة بناء جديدة من الصفر للعبة هروب من المعبد، برسوم ثلاثية الأبعاد كرتونية مستوحاة من الصورة المرجعية.
+
+- عالم معبد مصري ثلاثي الأبعاد: أرض حجرية، أعمدة، بوابة بعيدة، نقوش ونخيل.
+- شخصية طفل فرعوني بغطاء رأس مخطط وطوق ذهبي وفيروزي وملابس كتان.
+- ثلاثة مسارات، حركة يمين ويسار، قفز وتزحلق.
+- عملات ذهبية وعقبات حجرية وبراميل وحواجز علوية.
+- واجهة عربية، إيقاف واستكمال، حفظ رصيد العملات محليًا.
+- اللعبة محلية ولا تحتاج اتصالًا بالإنترنت أثناء اللعب.
+
+## Build
+
+npm install
+npm run check
+npm run build
+npx cap add android
+npx cap sync android
+cd android && ./gradlew assembleDebug
