@@ -30,7 +30,7 @@ if anchor not in s: raise SystemExit("character insertion point missing")
 s=s.replace(anchor, detail+anchor, 1)
 # Replace the old loose labels with a compact, framed top HUD.
 hud="""\t# Premium HUD: framed score and coin counters, pause control and mission ribbon.
-\tvar score_card := _make_hud_card(layer, Control.PRESET_TOP_LEFT, 14, -14, 12, 148, 54)
+\tvar score_card := _make_hud_card(layer, Control.PRESET_TOP_LEFT, 14, 0, 148, 54)
 \tscore_label = _big_label("★ 0", 25, Color(1.0, 0.86, 0.35))
 \tscore_label.theme = theme
 \tscore_card.add_child(score_label)
