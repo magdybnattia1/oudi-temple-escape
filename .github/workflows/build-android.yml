@@ -1,0 +1,85 @@
+name: Build Oudi Temple Escape APK
+
+on:
+  push:
+    branches: [godot-v9.1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download Godot 4.3 and export templates
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -L --fail --retry 3 -o "$HOME/godot/godot.zip" "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
+          unzip -oq "$HOME/godot/godot.zip" -d "$HOME/godot"
+          curl -L --fail --retry 3 -o "$HOME/godot/templates.tpz" "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
+          unzip -oq "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
+          cp -a "$HOME/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          chmod +x "$HOME/godot/Godot_v4.3-stable_linux.x86_64"
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          echo "GODOT_BIN=$HOME/godot/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Extract Godot project
+        run: |
+          set -euo pipefail
+          mkdir -p project
+          unzip -q Oudi-Temple-Escape-v9.1-audio-source.zip -d project
+          test -f project/project.godot
+          mkdir -p project/build
+
+      - name: Configure Android export and import assets
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          "$GODOT_BIN" --headless --editor --path project --import
+
+      - name: Run gameplay self-test
+        run: |
+          set -o pipefail
+          timeout 180 "$GODOT_BIN" --headless --path project -- --selftest 2>&1 | tee selftest.log
+          grep -q "SELFTEST PASS" selftest.log
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path project --export-debug "Android" project/build/Oudi-Temple-Escape-v9.1.apk
+          test -s project/build/Oudi-Temple-Escape-v9.1.apk
+          ls -lh project/build/Oudi-Temple-Escape-v9.1.apk
+
+      - name: Upload APK and test logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oudi-Temple-Escape-v9.1-APK
+          path: |
+            project/build/Oudi-Temple-Escape-v9.1.apk
+            selftest.log
+          retention-days: 14
