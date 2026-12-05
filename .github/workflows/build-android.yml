@@ -54,6 +54,14 @@ jobs:
           unzip -q Oudi-Temple-Escape-v9.1-audio-source.zip -d project
           test -f project/project.godot
           mkdir -p project/build "$HOME/.android"
+          zip -qr godot-project-source.zip project -x 'project/.godot/*'
+
+      - name: Upload extracted Godot source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oudi-Temple-Escape-Godot-Source
+          path: godot-project-source.zip
+          retention-days: 7
 
       - name: Configure Android export and import assets
         run: |
