@@ -37,7 +37,8 @@ fn=r'''func _build_character(parent: Node, cfg: Dictionary) -> Dictionary:
 		r["leg_l" if side < 0 else "leg_r"] = leg
 	# Distinct white shendyt, gold belt and sculpted bare torso.
 	_lathe(body,[Vector2(0.02,0.78),Vector2(0.16,0.79),Vector2(0.205,0.87),Vector2(0.215,1.02),Vector2(0.19,1.12),Vector2(0.12,1.19),Vector2(0.02,1.20)],Vector3.ZERO,white,0,TAU,56)
-	_lathe(body,[Vector2(0.17,0.99),Vector2(0.19,0.93),Vector2(0.25,0.82),Vector2(0.31,0.72),Vector2(0.315,0.70)],Vector3.ZERO,white,0,TAU,56).name="WhiteShendyt"
+	var shendyt := _lathe(body,[Vector2(0.17,0.99),Vector2(0.19,0.93),Vector2(0.25,0.82),Vector2(0.31,0.72),Vector2(0.315,0.70)],Vector3.ZERO,white,0,TAU,56)
+	shendyt.name="WhiteShendyt"
 	var belt := _torus_hi(body,0.13,0.225,Vector3(0,1.015,0),gold)
 	belt.scale=Vector3(1,0.34,1)
 	_box(body,Vector3(0.10,0.16,0.035),Vector3(0,0.91,-0.224),gold)
@@ -77,7 +78,8 @@ fn=r'''func _build_character(parent: Node, cfg: Dictionary) -> Dictionary:
 	var smile := _torus_hi(head,0.026,0.045,Vector3(0,-0.075,-0.224),dark)
 	smile.scale=Vector3(1,0.65,0.38)
 	_sph(head,0.265,Vector3(0,0.105,0.045),blue,Vector3(1.12,0.83,1.02))
-	_lathe(head,[Vector2(0.02,0.34),Vector2(0.13,0.32),Vector2(0.22,0.25),Vector2(0.265,0.14)],Vector3(0,0.02,0.035),blue,0,TAU,56).name="BlueNemesCrown"
+	var crown := _lathe(head,[Vector2(0.02,0.34),Vector2(0.13,0.32),Vector2(0.22,0.25),Vector2(0.265,0.14)],Vector3(0,0.02,0.035),blue,0,TAU,56)
+	crown.name="BlueNemesCrown"
 	for side in [-1.0,1.0]:
 		var flap := _box(head,Vector3(0.105,0.42,0.075),Vector3(side*0.225,-0.13,-0.015),blue)
 		flap.rotation.z=side*-0.10
