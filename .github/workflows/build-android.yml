@@ -20,13 +20,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
+      - name: Configure Android SDK
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          set -euo pipefail
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.android"
+          yes | /usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager --licenses >/dev/null || true
+          /usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Download Godot 4.3 and export templates
         run: |
@@ -38,7 +41,6 @@ jobs:
           unzip -oq "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
           cp -a "$HOME/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
           chmod +x "$HOME/godot/Godot_v4.3-stable_linux.x86_64"
-          echo "$HOME/godot" >> "$GITHUB_PATH"
           echo "GODOT_BIN=$HOME/godot/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Extract Godot project
@@ -47,7 +49,7 @@ jobs:
           mkdir -p project
           unzip -q Oudi-Temple-Escape-v9.1-audio-source.zip -d project
           test -f project/project.godot
-          mkdir -p project/build
+          mkdir -p project/build "$HOME/.android"
 
       - name: Configure Android export and import assets
         run: |
