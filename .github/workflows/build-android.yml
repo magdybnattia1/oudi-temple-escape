@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -98,3 +98,11 @@ jobs:
             project/build/Oudi-Temple-Escape-v9.1.apk
             selftest.log
           retention-days: 14
+
+      - name: Publish APK as direct GitHub Release download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v9.1-build-${{ github.run_number }}
+          name: Oudi Temple Escape v9.1 Build ${{ github.run_number }}
+          files: project/build/Oudi-Temple-Escape-v9.1.apk
+          generate_release_notes: false
