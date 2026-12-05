@@ -54,6 +54,7 @@ jobs:
           unzip -q Oudi-Temple-Escape-v9.1-audio-source.zip -d project
           test -f project/project.godot
           python3 patches/apply_visual_upgrade.py
+          python3 patches/apply_character_hud_upgrade.py
           mkdir -p project/build "$HOME/.android"
           zip -qr godot-project-source.zip project -x 'project/.godot/*'
 
