@@ -27,7 +27,7 @@ insert = """\t_torus_hi(g, 0.40, 0.55, Vector3(0, 4.62, 0), mats["gold_dark"]).s
 \t_torus_hi(g, 0.455, 0.535, Vector3(0, 2.78, 0), mats["teal_glow"]).scale = Vector3(1, 0.32, 1)
 \t_torus_hi(g, 0.46, 0.555, Vector3(0, 4.48, 0), mats["gold"]).scale = Vector3(1, 0.34, 1)
 \tvar cap := _lathe(g, [Vector2(0.47, 4.72), Vector2(0.52, 4.95), Vector2(0.72, 5.30), Vector2(0.92, 5.52), Vector2(0.94, 5.72)], Vector3.ZERO, mats["sandstone1"])
-\tcap.name = "LotusCapital"
+\tcap.name = "Capital"
 \t_torus_hi(g, 0.58, 0.78, Vector3(0, 5.12, 0), mats["gold_dark"]).scale = Vector3(1, 0.28, 1)
 """
 if anchor not in s:
