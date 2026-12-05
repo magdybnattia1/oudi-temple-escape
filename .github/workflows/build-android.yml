@@ -56,6 +56,7 @@ jobs:
           python3 patches/apply_visual_upgrade.py
           python3 patches/apply_character_hud_upgrade.py
           python3 patches/apply_reference_character_hud.py
+          python3 patches/apply_full_character_replacement.py
           mkdir -p project/build "$HOME/.android"
           zip -qr godot-project-source.zip project -x 'project/.godot/*'
 
