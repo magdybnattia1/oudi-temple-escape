@@ -13,6 +13,7 @@ fn=r'''func _build_character(parent: Node, cfg: Dictionary) -> Dictionary:
 	var teal: Material = mats["teal_glow"]
 	var root := Node3D.new()
 	root.name = "YoungPharaohRoot"
+	root.scale = Vector3.ONE * 0.925
 	parent.add_child(root)
 	var body := Node3D.new()
 	body.name = "PharaohBody"
@@ -30,7 +31,7 @@ fn=r'''func _build_character(parent: Node, cfg: Dictionary) -> Dictionary:
 		var sandal := Node3D.new()
 		sandal.position = Vector3(0,-0.86,-0.035)
 		leg.add_child(sandal)
-		_sph(sandal, 0.105, Vector3(0,-0.025,-0.025), gold, Vector3(1,0.32,1.55))
+		_sph(sandal, 0.105, Vector3(0,-0.025,-0.025), gold, Vector3(1,0.32,1.55)).name = "FootL" if side < 0 else "FootR"
 		for z in [-0.075,0.025]:
 			var strap := _torus_hi(sandal,0.052,0.088,Vector3(0,0,z),gold)
 			strap.rotation.x = PI/2
@@ -38,12 +39,13 @@ fn=r'''func _build_character(parent: Node, cfg: Dictionary) -> Dictionary:
 	# Distinct white shendyt, gold belt and sculpted bare torso.
 	_lathe(body,[Vector2(0.02,0.78),Vector2(0.16,0.79),Vector2(0.205,0.87),Vector2(0.215,1.02),Vector2(0.19,1.12),Vector2(0.12,1.19),Vector2(0.02,1.20)],Vector3.ZERO,white,0,TAU,56)
 	var shendyt := _lathe(body,[Vector2(0.17,0.99),Vector2(0.19,0.93),Vector2(0.25,0.82),Vector2(0.31,0.72),Vector2(0.315,0.70)],Vector3.ZERO,white,0,TAU,56)
-	shendyt.name="WhiteShendyt"
+	shendyt.name="Skirt"
 	var belt := _torus_hi(body,0.13,0.225,Vector3(0,1.015,0),gold)
 	belt.scale=Vector3(1,0.34,1)
-	_box(body,Vector3(0.10,0.16,0.035),Vector3(0,0.91,-0.224),gold)
+	_sph(body,0.052,Vector3(0,0.91,-0.224),gold,Vector3(1,1.5,0.35))
 	_lathe(body,[Vector2(0.025,1.08),Vector2(0.14,1.10),Vector2(0.205,1.18),Vector2(0.22,1.29),Vector2(0.18,1.38),Vector2(0.08,1.405),Vector2(0.02,1.40)],Vector3.ZERO,skin,0,TAU,56)
 	var collar := _torus_hi(body,0.115,0.285,Vector3(0,1.355,0),gold)
+	collar.name = "Collar"
 	collar.scale=Vector3(1,0.48,1)
 	var inlay := _torus_hi(body,0.145,0.245,Vector3(0,1.345,-0.004),teal)
 	inlay.scale=Vector3(1,0.43,1)
@@ -79,11 +81,11 @@ fn=r'''func _build_character(parent: Node, cfg: Dictionary) -> Dictionary:
 	smile.scale=Vector3(1,0.65,0.38)
 	_sph(head,0.265,Vector3(0,0.105,0.045),blue,Vector3(1.12,0.83,1.02))
 	var crown := _lathe(head,[Vector2(0.02,0.34),Vector2(0.13,0.32),Vector2(0.22,0.25),Vector2(0.265,0.14)],Vector3(0,0.02,0.035),blue,0,TAU,56)
-	crown.name="BlueNemesCrown"
+	crown.name="Nemes"
 	for side in [-1.0,1.0]:
-		var flap := _box(head,Vector3(0.105,0.42,0.075),Vector3(side*0.225,-0.13,-0.015),blue)
+		var flap := _cap(head,0.052,0.43,Vector3(side*0.225,-0.13,-0.015),blue)
 		flap.rotation.z=side*-0.10
-		var stripe := _box(head,Vector3(0.022,0.40,0.012),Vector3(side*0.225,-0.13,-0.058),gold)
+		var stripe := _cap(head,0.010,0.40,Vector3(side*0.225,-0.13,-0.064),gold)
 		stripe.rotation.z=side*-0.10
 	var band := _torus_hi(head,0.17,0.257,Vector3(0,0.145,-0.015),gold)
 	band.scale=Vector3(1,0.54,1)
