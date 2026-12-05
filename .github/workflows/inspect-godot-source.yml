@@ -1,0 +1,49 @@
+name: Inspect Godot source
+
+on:
+  push:
+    branches: [godot-v9.1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect uploaded source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted
+          unzip -q Oudi-Temple-Escape-v9.1-audio-source.zip -d extracted
+          echo "=== Archive inventory ===" | tee source-report.txt
+          find extracted -maxdepth 4 -type f | sort | head -300 | tee -a source-report.txt
+          PROJECT="$(find extracted -name project.godot -type f -print -quit)"
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: project.godot not found in uploaded ZIP" | tee -a source-report.txt
+            exit 2
+          fi
+          ROOT="$(dirname "$PROJECT")"
+          echo "PROJECT_ROOT=$ROOT" | tee -a source-report.txt
+          echo "=== project.godot ===" | tee -a source-report.txt
+          sed -n '1,220p' "$PROJECT" | tee -a source-report.txt
+          echo "=== Export presets ===" | tee -a source-report.txt
+          if [ -f "$ROOT/export_presets.cfg" ]; then
+            sed -n '1,240p' "$ROOT/export_presets.cfg" | tee -a source-report.txt
+          else
+            echo "No export_presets.cfg found" | tee -a source-report.txt
+          fi
+          echo "=== Audio files ===" | tee -a source-report.txt
+          find "$ROOT" -type f \( -iname '*.wav' -o -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.opus' \) -printf '%p %s bytes\n' | sort | tee -a source-report.txt
+          echo "=== Project root size ===" | tee -a source-report.txt
+          du -sh "$ROOT" | tee -a source-report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godot-source-inspection
+          path: |
+            source-report.txt
+            extracted/
+          retention-days: 3
